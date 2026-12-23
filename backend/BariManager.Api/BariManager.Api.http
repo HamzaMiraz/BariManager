@@ -1,6 +1,11 @@
-@BariManager.Api_HostAddress = http://localhost:5140
+﻿@BariManager.Api_HostAddress = http://localhost:5140
 
-GET {{BariManager.Api_HostAddress}}/weatherforecast/
+GET {{BariManager.Api_HostAddress}}/api/flats
+Accept: application/json
+
+###
+
+GET {{BariManager.Api_HostAddress}}/api/dashboard/balance
 Accept: application/json
 
 ###
