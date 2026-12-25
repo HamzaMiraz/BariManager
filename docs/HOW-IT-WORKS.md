@@ -452,3 +452,52 @@ Fix: keep the query SQL-friendly (anonymous types `new { ... }`) for Where/Order
 .Select(c => new CategoryTotalDto(c.Category, c.Total))   // DTO last
 ```
 Always test report queries: a build success does not mean EF can translate the query.
+
+---
+
+## Step 5: React frontend (JavaScript + Vite)
+
+### Part 1: Create the project
+```powershell
+cd D:\ASP.NET\BariManager
+npm create vite@latest frontend -- --template react   # linter: ESLint
+cd frontend
+npm install        # download the packages listed in package.json → node_modules
+npm run dev        # start → http://localhost:5173  (Ctrl+C to stop)
+```
+Run 2 terminals while developing: backend `dotnet run` (5140) + frontend `npm run dev` (5173).
+
+### Part 2: How React runs
+```
+index.html (<div id="root">) ──► src/main.jsx (draw <App/> in root) ──► src/App.jsx (what you see)
+```
+Files you edit: `vite.config.js` (once), `src/main.jsx` (once), `src/App.jsx`, `src/api.js`, `src/pages/*.jsx`, `src/index.css`.
+Files you never touch: `index.html`, `package-lock.json`, `eslint.config.js`, `node_modules/`.
+
+The 4 React basics:
+| Thing | Meaning |
+|---|---|
+| Component | a function that returns what to show (a button, a card, a whole page) |
+| JSX | HTML inside JavaScript; `{ }` puts a value in it |
+| `useState` | memory: change it with `setX(...)` → React redraws the screen |
+| `useEffect(() => {...}, [])` | run once when the component opens (load data) |
+
+Rule: when state changes, React runs the whole component function again (redraw).
+Code written directly in the function runs on every redraw → put API calls inside `useEffect(..., [])`.
+
+| | API calls | Screen |
+|---|---|---|
+| neither | every redraw | stuck on 0 |
+| only useState | forever (loop) | shows data, but loops |
+| only useEffect | once | stuck on 0 |
+| both | once | shows data ✅ |
+
+### Part 3: Connect to the API
+```
+App.jsx → useEffect → apiGet('/api/dashboard/balance')
+   → Vite (5173) proxy "/api" → ASP.NET (5140) → JSON → setBalance(data) → redraw
+```
+- `vite.config.js`: `server: { proxy: { '/api': 'http://localhost:5140' } }`
+  The browser blocks calls to a different address (CORS). The proxy makes it look like one address. Restart Vite after changing this file.
+- `src/api.js`: `apiGet(url)` and `apiSend(method, url, body)` → every page uses these; they throw the backend's error message
+- A page has 3 states: `Loading...` (data is null) / `Error: ...` / the data
