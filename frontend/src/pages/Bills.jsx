@@ -1,8 +1,6 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '../api'
-import { money } from '../format'
-
-const today = () => new Date().toISOString().slice(0, 10) // "2026-12-25"
+import { money, today } from '../format'
 
 // Utility bills: add a bill when it arrives, press "Pay" when it is paid
 function Bills() {

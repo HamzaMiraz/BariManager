@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '../api'
-import { money } from '../format'
+import { money, today } from '../format'
 
-const today = new Date().toISOString().slice(0, 10) // "2027-01-05"
 const badgeClass = { Paid: 'paid', Partial: 'partial', Unpaid: 'unpaid' }
 
 // One collection: every flat's due, and a form to record a payment
 function CollectionDetail({ id, onChanged, onClose }) {
   const [detail, setDetail] = useState(null)
   const [paying, setPaying] = useState(null) // the due being paid right now
-  const [payment, setPayment] = useState({ amount: '', paidDate: today, method: 'Cash', note: '' })
+  const [payment, setPayment] = useState({ amount: '', paidDate: today(), method: 'Cash', note: '' })
   const [error, setError] = useState('')
 
   function loadDetail() {
@@ -24,7 +23,7 @@ function CollectionDetail({ id, onChanged, onClose }) {
 
   function startPay(due) {
     setPaying(due)
-    setPayment({ amount: due.remaining, paidDate: today, method: 'Cash', note: '' }) // default: pay it all
+    setPayment({ amount: due.remaining, paidDate: today(), method: 'Cash', note: '' }) // default: pay it all
   }
 
   async function handlePay(e) {

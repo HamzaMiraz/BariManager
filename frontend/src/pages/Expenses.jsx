@@ -1,8 +1,6 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '../api'
-import { money } from '../format'
-
-const today = () => new Date().toISOString().slice(0, 10)
+import { money, today } from '../format'
 
 // Utility is not here: utility expenses are made by "Pay" on the Bills page
 const categories = ['Salary', 'Repair', 'Cleaning', 'Other']

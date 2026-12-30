@@ -501,3 +501,53 @@ App.jsx → useEffect → apiGet('/api/dashboard/balance')
   The browser blocks calls to a different address (CORS). The proxy makes it look like one address. Restart Vite after changing this file.
 - `src/api.js`: `apiGet(url)` and `apiSend(method, url, body)` → every page uses these; they throw the backend's error message
 - A page has 3 states: `Loading...` (data is null) / `Error: ...` / the data
+
+### Part 4: Menu + pages (react-router)
+```
+main.jsx <BrowserRouter> → App.jsx: menu (NavLink) + <Routes>
+   URL /flats → <Route path="/flats" element={<Flats/>}> → pages/Flats.jsx
+```
+- `NavLink` changes the URL without reloading the page; the matching link gets class `active`.
+- One file per page in `src/pages/`; shared pieces in `src/components/`.
+
+### Part 5: Dashboard
+```
+Dashboard.jsx → useEffect([year, month]) → Promise.all([balance, monthly, flat-balances]) → set... → cards + tables
+```
+- `[year, month]` in useEffect = reload whenever the month picker changes.
+- `Promise.all` = call 3 APIs at the same time, wait for all of them.
+
+### Part 6: Flats + Residents (forms)
+```
+Flats.jsx → handleChange (typing) → form state
+         → handleSubmit → apiSend POST/PUT /api/flats → loadFlats() → redraw
+         → "Residents" → <ResidentsPanel key={flat.id} flat={flat}/>
+```
+- Controlled input: `value={form.x}` + `onChange` → state is the single source of truth.
+- `e.preventDefault()` stops the browser reloading the page on submit.
+- Props = data passed from parent to child. `key` change = brand-new child (old state thrown away).
+
+### Part 7: Collections + Payments
+```
+Collections.jsx → setSelectedId → <CollectionDetail id onChanged={loadCollections}/>
+CollectionDetail.jsx → startPay(due) → handlePay → POST /api/payments
+   → loadDetail() (this box) + onChanged() (parent list refreshes)
+```
+- Props can carry functions: the child calls `onChanged()` to tell the parent "reload".
+- `{cond && <input/>}` = show a field only sometimes (total amount only for Special).
+- `array.reduce(...)` = add up a list (total of payments).
+
+### Part 8: Expenses, Bills, Staff
+```
+Bills.jsx → payBill → POST /api/utility-bills/{id}/pay → server creates the Utility expense
+Expenses.jsx → Salary → handleStaffChange (auto-fills amount + description) → POST /api/expenses
+```
+- Utility expenses only come from "Pay" on Bills → every bill matches exactly one expense.
+- `confirm('...')` = the browser's "are you sure?" box.
+
+### Part 9: Commit
+```powershell
+git add .
+git commit -m "Add React frontend: ..."
+```
+`.gitignore` keeps `node_modules/` and `dist/` out of git.
